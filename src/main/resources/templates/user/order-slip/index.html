@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{user/layout/assets :: head('Order slip')}"></head>
+<body>
+<main id="main" class="container py-5" style="max-width: 560px">
+	<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+		<a th:href="@{/orderhistory/detail/{id}(id=${order.id})}"><i class="bi bi-arrow-left me-1"></i>Back to order</a>
+		<button class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer me-2"></i>Print or save as PDF</button>
+	</div>
+	<a class="wordmark mb-3" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+	<div th:replace="~{user/layout/slip :: order(${order})}"></div>
+	<p class="small text-muted mt-3">Keep this slip for your records. Questions? Reply to your order email or use the contact page.</p>
+</main>
+</body>
+</html>

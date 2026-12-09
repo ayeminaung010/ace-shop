@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Receipt for a cart summary (CartService.Summary) -->
+<div th:fragment="cart(cart)" class="slip">
+	<div class="slip-title">Order summary</div>
+	<div class="slip-meta" th:with="n=${#aggregates.sum(cart.lines.![quantity])}" th:text="${n == 1 ? '1 item' : n + ' items'}">items</div>
+	<div class="slip-row" th:each="line : ${cart.lines}">
+		<span><span th:text="${line.product.name}">Item</span> <span class="text-muted" th:text="|× ${line.quantity}|">× 1</span></span>
+		<span class="leader"></span>
+		<span th:replace="~{user/layout/assets :: ks(${line.total()})}"></span>
+	</div>
+	<hr class="slip-rule">
+	<div class="slip-row"><span>Subtotal</span><span class="leader"></span><span th:replace="~{user/layout/assets :: ks(${cart.subtotal})}"></span></div>
+	<div class="slip-row"><span>Delivery</span><span class="leader"></span><span th:replace="~{user/layout/assets :: ks(${cart.deliveryFee})}"></span></div>
+	<hr class="slip-rule">
+	<div class="slip-row slip-total"><span>Total</span><span class="leader"></span><span th:replace="~{user/layout/assets :: ks(${cart.total()})}"></span></div>
+</div>
+
+<!-- Receipt for a placed order -->
+<div th:fragment="order(order)" class="slip">
+	<div class="slip-title" th:text="|Order ${order.orderNumber}|">Order</div>
+	<div class="slip-meta">
+		<span th:text="${#dates.format(order.createdTime, 'd MMM yyyy, h:mm a')}">date</span>
+		<span class="status ms-2" th:classappend="|status-${order.status}|" th:text="${order.status == 'SUCCESS' ? 'Confirmed' : (order.status == 'PENDING' ? 'Checking payment' : 'Rejected')}">status</span>
+	</div>
+	<div class="slip-row" th:each="item : ${order.orderProducts}">
+		<span><span th:text="${item.product.name}">Item</span> <span class="text-muted" th:text="|× ${item.quantity}|">× 1</span></span>
+		<span class="leader"></span>
+		<span th:replace="~{user/layout/assets :: ks(${item.totalPrice})}"></span>
+	</div>
+	<hr class="slip-rule">
+	<div class="slip-row" th:with="items=${#aggregates.sum(order.orderProducts.![totalPrice])}"><span>Delivery</span><span class="leader"></span><span th:replace="~{user/layout/assets :: ks(${order.totalPrice - items})}"></span></div>
+	<div class="slip-row slip-total"><span>Total</span><span class="leader"></span><span th:replace="~{user/layout/assets :: ks(${order.totalPrice})}"></span></div>
+	<hr class="slip-rule">
+	<div class="slip-row small"><span>Paid with</span><span class="leader"></span><span th:text="${order.payment.paymentType}">KBZPay</span></div>
+	<div class="slip-row small"><span>Transaction ID</span><span class="leader"></span><span class="num" th:text="${order.payment.transactionId}">123</span></div>
+	<div class="slip-row small" th:if="${order.address != null}"><span>Deliver to</span><span class="leader"></span>
+		<span class="text-end" th:text="|${order.address.name}, ${order.address.city}|">Name, City</span></div>
+</div>
+</body>
+</html>

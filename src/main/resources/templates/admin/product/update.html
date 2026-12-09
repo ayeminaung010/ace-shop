@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Edit product · ACE Back office</title>
+<th:block th:replace="~{admin/layout/assets :: css}"></th:block>
+</head>
+<body>
+	<div id="container">
+		<nav th:replace="~{admin/layout/assets :: sideBar}"></nav>
+		<div id="content_wrap">
+			<div class="content_box"><div th:replace="~{admin/layout/assets :: header}"></div></div>
+			<main id="sub_content">
+				<div th:replace="~{user/layout/assets :: flash}"></div>
+				<h1 class="h3 mb-4">Edit product</h1>
+				<form class="admin-panel" style="max-width: 760px" enctype="multipart/form-data" th:action="@{/product/update/{id}(id=${product.id})}" method="post" th:object="${product}">
+					<div class="row g-3">
+						<div class="col-12">
+							<label class="form-label" for="name">Name</label>
+							<input class="form-control" th:field="*{name}" th:errorclass="is-invalid" required>
+							<div class="invalid-feedback" th:errors="*{name}"></div>
+						</div>
+						<div class="col-12">
+							<label class="form-label" for="description">Description</label>
+							<textarea class="form-control" th:field="*{description}" th:errorclass="is-invalid" rows="4" maxlength="500" required></textarea>
+							<div class="invalid-feedback" th:errors="*{description}"></div>
+						</div>
+						<div class="col-md-6">
+							<label class="form-label" for="subCategory">Sub-category</label>
+							<select class="form-select" id="subCategory" name="subCategory" th:classappend="${#fields.hasErrors('subCategory')} ? 'is-invalid'" required>
+								<option value="">Choose one</option>
+								<option th:each="s : ${subCategories}" th:value="${s.subCategoryId}" th:text="|${s.category.categoryName} / ${s.subCategoryName}|"
+									th:selected="${product.subCategory != null and product.subCategory.subCategoryId == s.subCategoryId}">Sub</option>
+							</select>
+							<div class="invalid-feedback" th:errors="*{subCategory}"></div>
+						</div>
+						<div class="col-md-6">
+							<label class="form-label" for="brand">Brand <span class="text-muted fw-normal">(optional)</span></label>
+							<select class="form-select" id="brand" name="brand">
+								<option value="">No brand</option>
+								<option th:each="b : ${brands}" th:value="${b.brandId}" th:text="${b.brandName}"
+									th:selected="${product.brand != null and product.brand.brandId == b.brandId}">Brand</option>
+							</select>
+						</div>
+						<div class="col-md-4">
+							<label class="form-label" for="price">Price (Ks)</label>
+							<input class="form-control" th:field="*{price}" th:errorclass="is-invalid" type="number" min="0" step="100" required>
+							<div class="invalid-feedback" th:errors="*{price}"></div>
+						</div>
+						<div class="col-md-4">
+							<label class="form-label" for="discount">Discount %</label>
+							<input class="form-control" th:field="*{discount}" th:errorclass="is-invalid" type="number" min="0" max="99">
+							<div class="invalid-feedback" th:errors="*{discount}"></div>
+						</div>
+						<div class="col-md-4">
+							<label class="form-label" for="stock">Stock</label>
+							<input class="form-control" th:field="*{stock}" th:errorclass="is-invalid" type="number" min="0" required>
+							<div class="invalid-feedback" th:errors="*{stock}"></div>
+						</div>
+						<div class="col-12">
+							<label class="form-label" for="thumbImages">Photo</label>
+							<div class="d-flex gap-3 align-items-center">
+								<img th:src="@{${product.thumbnailImage != null ? product.thumbnailImage : '/images/product_default.png'}}" width="72" height="72" class="rounded-3 border" style="object-fit: contain; background: var(--ace-surface)" alt="Current photo">
+								<div class="flex-grow-1">
+									<input class="form-control" id="thumbImages" name="thumbImages" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+									<div class="form-text">JPG, PNG, WebP or GIF up to 5 MB. A square photo on a plain background looks best.</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="d-flex justify-content-end gap-2 mt-4">
+						<a th:href="@{/product}" class="btn btn-secondary">Cancel</a>
+						<button class="btn btn-primary">Save changes</button>
+					</div>
+				</form>
+			</main>
+		</div>
+	</div>
+	<th:block th:replace="~{admin/layout/assets :: js}"></th:block>
+</body>
+</html>

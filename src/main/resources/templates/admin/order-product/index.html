@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Order review · ACE Back office</title>
+<th:block th:replace="~{admin/layout/assets :: css}"></th:block>
+</head>
+<body>
+	<div id="container">
+		<nav th:replace="~{admin/layout/assets :: sideBar}"></nav>
+		<div id="content_wrap">
+			<div class="content_box"><div th:replace="~{admin/layout/assets :: header}"></div></div>
+			<main id="sub_content">
+				<div th:replace="~{user/layout/assets :: flash}"></div>
+				<a th:href="@{${order.status == 'PENDING' ? '/order/pending' : '/order/all'}}" class="d-inline-block mb-3"><i class="bi bi-arrow-left me-1"></i>Back to orders</a>
+				<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+					<div>
+						<h1 class="h3 mb-1" th:text="|Order ${order.orderNumber}|">Order</h1>
+						<div class="text-muted">Placed by <strong th:text="${order.user.name}">name</strong> (<span th:text="${order.user.email}">email</span>) on <span th:text="${#dates.format(order.createdTime, 'd MMM yyyy, h:mm a')}">date</span></div>
+					</div>
+					<div class="d-flex gap-2" th:if="${order.status == 'PENDING'}">
+						<form th:action="@{/order/reject/{id}(id=${order.id})}" method="post" onsubmit="return confirm('Reject this order? Its stock goes back on sale and the customer is emailed.')">
+							<button class="btn btn-secondary"><i class="bi bi-x-lg me-1"></i>Reject</button>
+						</form>
+						<form th:action="@{/order/accept/{id}(id=${order.id})}" method="post">
+							<button class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Payment received, confirm order</button>
+						</form>
+					</div>
+				</div>
+				<div class="row g-4">
+					<div class="col-lg-6">
+						<div class="admin-panel h-100">
+							<h2 class="h6">Payment proof</h2>
+							<p class="text-muted small mb-3">Check that the amount and transaction ID match the customer's wallet transfer before confirming.</p>
+							<a th:if="${order.payment.screenshot != null}" th:href="@{${order.payment.screenshot}}" target="_blank" rel="noopener">
+								<img class="img-fluid rounded-3 border" style="max-height: 460px" th:src="@{${order.payment.screenshot}}" alt="Payment screenshot uploaded by the customer">
+							</a>
+							<p th:if="${order.payment.screenshot == null}" class="mb-0">Paid online with <strong th:text="${order.payment.paymentType}">PayPal</strong>. Check the transaction ID in the PayPal dashboard.</p>
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div th:replace="~{user/layout/slip :: order(${order})}"></div>
+						<div class="admin-panel mt-3" th:if="${order.address != null}">
+							<h2 class="h6">Deliver to</h2>
+							<address class="mb-0">
+								<span th:text="${order.address.name}">Name</span>, <span th:text="${order.address.phone}">phone</span><br>
+								<span th:text="${order.address.address1}">Street</span><br>
+								<span th:text="|${order.address.city}, ${order.address.state} ${order.address.postalCode}, ${order.address.country}|">City</span>
+							</address>
+						</div>
+					</div>
+				</div>
+			</main>
+		</div>
+	</div>
+	<th:block th:replace="~{admin/layout/assets :: js}"></th:block>
+</body>
+</html>

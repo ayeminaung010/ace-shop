@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{user/layout/assets :: head('Enter code')}"></head>
+<body>
+<div class="auth">
+	<aside class="auth-side">
+		<a class="wordmark" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+		<blockquote>Locked out? It happens. A code gets you back in.</blockquote>
+		<p class="small mb-0" style="color:#8a90a6">Electronics, fashion, home and beauty, delivered across Myanmar.</p>
+	</aside>
+	<main class="auth-main" id="main">
+		<div class="auth-card">
+			<a class="wordmark d-lg-none mb-4" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+			<h1>Check your email</h1>
+			<p class="text-muted" th:if="${email}">We sent a code to <strong th:text="${email}">you@example.com</strong>.</p>
+			<div th:replace="~{user/layout/assets :: flash}"></div>
+			<form th:action="@{/auth/otp/confirm}" method="post" class="mt-4">
+				<div class="mb-4">
+					<label class="form-label" for="otpCode">6-digit code</label>
+					<input class="form-control form-control-lg num text-center" id="otpCode" name="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+				</div>
+				<button class="btn btn-primary w-100 btn-lg">Verify code</button>
+			</form>
+			<p class="mt-4"><a th:href="@{/auth/forgotPassword}">Send a new code</a></p>
+		</div>
+	</main>
+</div>
+<th:block th:replace="~{user/layout/assets :: scripts}"></th:block>
+</body>
+</html>

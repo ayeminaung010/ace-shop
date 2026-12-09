@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard · ACE Back office</title>
+<th:block th:replace="~{admin/layout/assets :: css}"></th:block>
+</head>
+<body>
+	<div id="container">
+		<nav th:replace="~{admin/layout/assets :: sideBar}"></nav>
+		<div id="content_wrap">
+			<div class="content_box"><div th:replace="~{admin/layout/assets :: header}"></div></div>
+			<main id="sub_content">
+				<div th:replace="~{user/layout/assets :: flash}"></div>
+				<h1 class="h3 mb-4">Dashboard</h1>
+				<div class="stat-row">
+					<a class="stat" th:classappend="${pendingCount > 0} ? 'attention'" th:href="@{/order/pending}">
+						<div class="label">Orders to review</div>
+						<div class="value" th:text="${pendingCount}">0</div>
+						<div class="sub" th:if="${pendingCount > 0}"><span th:replace="~{user/layout/assets :: ks(${pendingRevenue})}"></span> waiting on payment checks</div>
+						<div class="sub" th:unless="${pendingCount > 0}">You're all caught up</div>
+					</a>
+					<a class="stat" th:href="@{/order/success}">
+						<div class="label">Revenue</div>
+						<div class="value"><span th:replace="~{user/layout/assets :: ks(${revenue})}"></span></div>
+						<div class="sub" th:text="|from ${successCount} confirmed orders|">from orders</div>
+					</a>
+					<a class="stat" th:href="@{/manageuser}">
+						<div class="label">Customers</div>
+						<div class="value" th:text="${customerCount}">0</div>
+						<div class="sub">registered accounts</div>
+					</a>
+					<a class="stat" th:href="@{/product/outofstock}">
+						<div class="label">Products</div>
+						<div class="value" th:text="${productCount}">0</div>
+						<div class="sub" th:text="${outOfStockCount == 0 ? 'All in stock' : outOfStockCount + ' out of stock'}">stock</div>
+					</a>
+				</div>
+
+				<div class="d-flex justify-content-between align-items-baseline mb-2">
+					<h2 class="h5 mb-0">Latest orders</h2>
+					<a th:href="@{/order/all}">All orders</a>
+				</div>
+				<table class="table">
+					<thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Paid with</th><th class="text-end">Total</th><th>Status</th><th></th></tr></thead>
+					<tbody>
+						<tr th:each="o : ${recentOrders}">
+							<td class="fw-semibold" th:text="${o.orderNumber}">ACE-1</td>
+							<td th:text="${o.user.name}">Name</td>
+							<td th:text="${#dates.format(o.createdTime, 'd MMM, h:mm a')}">date</td>
+							<td th:text="${o.payment != null ? o.payment.paymentType : '-'}">KBZPay</td>
+							<td class="text-end"><span th:replace="~{user/layout/assets :: ks(${o.totalPrice})}"></span></td>
+							<td><span class="status" th:classappend="|status-${o.status}|" th:text="${o.status == 'SUCCESS' ? 'Confirmed' : (o.status == 'PENDING' ? 'To review' : 'Rejected')}">status</span></td>
+							<td class="text-end"><a th:href="@{/order/detail/{id}(id=${o.id})}" th:text="${o.status == 'PENDING' ? 'Review' : 'View'}">View</a></td>
+						</tr>
+						<tr th:if="${recentOrders.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">No orders yet. They'll show up here as customers check out.</td></tr>
+					</tbody>
+				</table>
+			</main>
+		</div>
+	</div>
+	<th:block th:replace="~{admin/layout/assets :: js}"></th:block>
+</body>
+</html>

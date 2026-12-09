@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Profile · ACE Back office</title>
+<th:block th:replace="~{admin/layout/assets :: css}"></th:block>
+</head>
+<body>
+	<div id="container">
+		<nav th:replace="~{admin/layout/assets :: sideBar}"></nav>
+		<div id="content_wrap">
+			<div class="content_box"><div th:replace="~{admin/layout/assets :: header}"></div></div>
+			<main id="sub_content">
+				<div th:replace="~{user/layout/assets :: flash}"></div>
+				<h1 class="h3 mb-4">Profile</h1>
+				<form th:action="@{/account/profile/update}" method="post" class="admin-panel" style="max-width: 520px">
+					<div class="mb-3">
+						<label class="form-label" for="name">Name</label>
+						<input class="form-control" id="name" name="name" th:value="${user.name}" required>
+					</div>
+					<div class="mb-4">
+						<label class="form-label" for="email">Email</label>
+						<input class="form-control" id="email" name="email" type="email" th:value="${user.email}" required>
+					</div>
+					<button class="btn btn-primary">Save profile</button>
+				</form>
+			</main>
+		</div>
+	</div>
+	<th:block th:replace="~{admin/layout/assets :: js}"></th:block>
+</body>
+</html>

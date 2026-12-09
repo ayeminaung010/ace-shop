@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{user/layout/assets :: head('Something went wrong')}"></head>
+<body>
+<main id="main" class="container empty" style="min-height: 80vh; display: grid; place-content: center">
+	<a class="wordmark justify-content-center mb-4" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+	<p class="slip mx-auto num" style="width: 9rem; font-size: 2rem; font-weight: 800">Oops</p>
+	<h1 class="h3">Something went wrong</h1>
+	<p class="text-muted">Try again, or head back to the shop.</p>
+	<div><a class="btn btn-primary" th:href="@{/}">Go to the shop</a></div>
+</main>
+</body>
+</html>

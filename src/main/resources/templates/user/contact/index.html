@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{user/layout/assets :: head('Contact us')}"></head>
+<body>
+<header th:replace="~{user/layout/assets :: header}"></header>
+<main id="main" class="container">
+	<div class="row g-5 py-4">
+		<div class="col-lg-5">
+			<h1>Talk to us</h1>
+			<p class="text-muted">Questions about an order, delivery or a product? Send a message and we'll reply by email within a day.</p>
+			<ul class="list-unstyled mt-4">
+				<li class="mb-3"><i class="bi bi-telephone me-2"></i><span class="num">09 777 123 456</span></li>
+				<li class="mb-3"><i class="bi bi-envelope me-2"></i>hello@aceshop.dev</li>
+				<li><i class="bi bi-geo-alt me-2"></i>Bogyoke Aung San Road, Yangon</li>
+			</ul>
+		</div>
+		<div class="col-lg-6 offset-lg-1">
+			<div th:replace="~{user/layout/assets :: flash}"></div>
+			<form th:action="@{/contact/message}" th:object="${contact}" method="post" class="row g-3">
+				<div class="col-sm-6">
+					<label class="form-label" for="name">Name</label>
+					<input class="form-control" th:field="*{name}" th:errorclass="is-invalid" autocomplete="name">
+					<div class="invalid-feedback" th:errors="*{name}"></div>
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="email">Email</label>
+					<input class="form-control" th:field="*{email}" th:errorclass="is-invalid" type="email" autocomplete="email">
+					<div class="invalid-feedback" th:errors="*{email}"></div>
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="phoneNumber">Phone <span class="text-muted fw-normal">(optional)</span></label>
+					<input class="form-control" th:field="*{phoneNumber}" type="tel" autocomplete="tel">
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="subject">Subject <span class="text-muted fw-normal">(optional)</span></label>
+					<input class="form-control" th:field="*{subject}">
+				</div>
+				<div class="col-12">
+					<label class="form-label" for="message">Message</label>
+					<textarea class="form-control" th:field="*{message}" th:errorclass="is-invalid" rows="6"></textarea>
+					<div class="invalid-feedback" th:errors="*{message}"></div>
+				</div>
+				<div class="col-12"><button class="btn btn-primary">Send message</button></div>
+			</form>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{user/layout/assets :: footer}"></footer>
+<th:block th:replace="~{user/layout/assets :: scripts}"></th:block>
+</body>
+</html>

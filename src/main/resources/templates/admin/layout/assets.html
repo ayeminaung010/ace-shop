@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<title>Back office fragments</title>
+</head>
+<body>
+	<!-- Stylesheets: pages include this inside their <head> -->
+	<th:block th:fragment="css">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+		<link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+		<link rel="stylesheet" th:href="@{/vendor/icons/bootstrap-icons.min.css}">
+		<!-- older pages still use Font Awesome class names for row actions -->
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+		<link rel="stylesheet" th:href="@{/app/css/ace.css}">
+		<link rel="icon" th:href="@{/images/favicon.svg}" type="image/svg+xml">
+	</th:block>
+
+	<!-- Top bar: page context on the left, the signed-in admin on the right -->
+	<div th:fragment="header" class="content_1">
+		<h5>Back office</h5>
+		<div class="d-flex align-items-center gap-2">
+			<a class="btn btn-link btn-sm" th:href="@{/}" target="_blank" rel="noopener"><i class="bi bi-shop me-1"></i>View shop</a>
+			<div class="dropdown">
+				<button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+					<i class="bi bi-person-circle me-1"></i><span sec:authentication="principal.name">Admin</span>
+				</button>
+				<ul class="dropdown-menu dropdown-menu-end">
+					<li><a class="dropdown-item" th:href="@{/account/profile}">Profile</a></li>
+					<li><a class="dropdown-item" th:href="@{/account/changePassword}">Change password</a></li>
+					<li><hr class="dropdown-divider"></li>
+					<li><form th:action="@{/logout}" method="post"><button class="dropdown-item">Sign out</button></form></li>
+				</ul>
+			</div>
+		</div>
+	</div>
+
+	<!-- Side navigation, grouped by the job the admin is doing -->
+	<nav th:fragment="sideBar" id="group_1" aria-label="Back office">
+		<a class="wordmark" th:href="@{/admin/home}"><span class="mark">A</span>ACE Shop</a>
+		<a class="side-link" th:classappend="${servletPath == '/admin/home'} ? 'active'" th:href="@{/admin/home}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+
+		<div class="nav-group">Orders</div>
+		<a class="side-link" th:classappend="${servletPath == '/order/pending'} ? 'active'" th:href="@{/order/pending}"><i class="bi bi-hourglass-split"></i>To review</a>
+		<a class="side-link" th:classappend="${servletPath == '/order/all'} ? 'active'" th:href="@{/order/all}"><i class="bi bi-receipt"></i>All orders</a>
+		<a class="side-link" th:classappend="${servletPath == '/order/success'} ? 'active'" th:href="@{/order/success}"><i class="bi bi-check2-circle"></i>Confirmed</a>
+		<a class="side-link" th:classappend="${servletPath == '/order/reject'} ? 'active'" th:href="@{/order/reject}"><i class="bi bi-x-circle"></i>Rejected</a>
+		<a class="side-link" th:classappend="${#strings.startsWith(servletPath, '/payment/')} ? 'active'" th:href="@{/payment/all}"><i class="bi bi-wallet2"></i>Payments</a>
+
+		<div class="nav-group">Catalog</div>
+		<a class="side-link" th:classappend="${servletPath == '/product' or #strings.startsWith(servletPath, '/product/add') or #strings.startsWith(servletPath, '/product/edit')} ? 'active'" th:href="@{/product}"><i class="bi bi-box-seam"></i>Products</a>
+		<a class="side-link" th:classappend="${servletPath == '/product/discount'} ? 'active'" th:href="@{/product/discount}"><i class="bi bi-tag"></i>On sale</a>
+		<a class="side-link" th:classappend="${servletPath == '/product/outofstock'} ? 'active'" th:href="@{/product/outofstock}"><i class="bi bi-exclamation-circle"></i>Out of stock</a>
+		<a class="side-link" th:classappend="${#strings.startsWith(servletPath, '/category')} ? 'active'" th:href="@{/category}"><i class="bi bi-grid"></i>Departments</a>
+		<a class="side-link" th:classappend="${#strings.startsWith(servletPath, '/subcategory')} ? 'active'" th:href="@{/subcategory}"><i class="bi bi-list-nested"></i>Sub-categories</a>
+		<a class="side-link" th:classappend="${#strings.startsWith(servletPath, '/brand')} ? 'active'" th:href="@{/brand}"><i class="bi bi-award"></i>Brands</a>
+
+		<div class="nav-group">Shop</div>
+		<a class="side-link" th:classappend="${#strings.startsWith(servletPath, '/paymenttype')} ? 'active'" th:href="@{/paymenttype}"><i class="bi bi-credit-card-2-front"></i>Payment methods</a>
+		<a class="side-link" th:classappend="${#strings.startsWith(servletPath, '/manageuser')} ? 'active'" th:href="@{/manageuser}"><i class="bi bi-people"></i>Users</a>
+		<a class="side-link" th:classappend="${servletPath == '/contactmessage'} ? 'active'" th:href="@{/contactmessage}"><i class="bi bi-chat-left-text"></i>Messages</a>
+	</nav>
+
+	<th:block th:fragment="js">
+		<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+		<script th:src="@{/vendor/jquery.min.js}"></script>
+	</th:block>
+</body>
+</html>

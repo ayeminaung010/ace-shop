@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{user/layout/assets :: head('Everyday things, delivered')}"></head>
+<body>
+<header th:replace="~{user/layout/assets :: header}"></header>
+<main id="main" class="container">
+	<div class="mt-3" th:replace="~{user/layout/assets :: flash}"></div>
+
+	<section class="hero">
+		<div>
+			<p class="hero-greeting" lang="my">မင်္ဂလာပါ</p>
+			<h1>Everyday things, delivered across Myanmar.</h1>
+			<p>Phones, fashion, home and beauty. Pay with KBZPay, WavePay or AYA Pay; we check your transfer and pack your order.</p>
+			<div class="d-flex flex-wrap gap-2">
+				<a class="btn btn-primary btn-lg" th:href="@{/shop}">Browse the shop</a>
+				<a class="btn btn-outline-dark btn-lg" href="#deals" th:if="${!deals.isEmpty()}">See today's deals</a>
+			</div>
+		</div>
+		<a th:if="${heroDeal != null}" th:with="top=${heroDeal}" class="hero-deal" th:href="@{/shop/detail/{id}(id=${top.id})}">
+			<img th:replace="~{user/layout/assets :: productImg(${top})}">
+			<span class="tag price-tag">
+				<span class="name" th:text="${top.name}">Product</span>
+				<span class="price sale"><span th:replace="~{user/layout/assets :: ks(${top.discountPrice})}"></span></span>
+				<span class="price-was"><span th:replace="~{user/layout/assets :: ks(${top.price})}"></span></span>
+			</span>
+		</a>
+	</section>
+
+	<section class="section" id="deals" th:if="${!deals.isEmpty()}">
+		<div class="section-head">
+			<h2>Today's deals</h2>
+			<a th:href="@{/shop(sort='price-asc')}">Shop everything</a>
+		</div>
+		<div class="product-grid">
+			<th:block th:each="p : ${deals}"><article th:replace="~{user/layout/assets :: card(${p})}"></article></th:block>
+		</div>
+	</section>
+
+	<section class="section" th:if="${!categoryList.isEmpty()}">
+		<div class="section-head"><h2>Shop by department</h2></div>
+		<div class="dept-grid">
+			<div class="dept" th:each="dept : ${categoryList}">
+				<h3><a th:href="@{/shop(cat=${dept.categoryId})}" class="text-decoration-none" th:text="${dept.categoryName}">Dept</a></h3>
+				<ul>
+					<li th:each="s : ${dept.subCategories}"><a th:href="@{/shop(sub=${s.subCategoryId})}" th:text="${s.subCategoryName}">Sub</a></li>
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="how">
+			<div>
+				<h2>How paying works</h2>
+				<p class="mb-0">No card needed. Most of our customers pay straight from their mobile wallet.</p>
+			</div>
+			<ol>
+				<li><strong>Fill your cart</strong>Add what you need and enter your delivery address at checkout.</li>
+				<li><strong>Pay from your wallet</strong>Transfer to our KBZPay, WavePay or AYA Pay account and upload the screenshot.</li>
+				<li><strong>We confirm and ship</strong>We check the transfer, email your confirmation and send the parcel.</li>
+			</ol>
+		</div>
+	</section>
+
+	<section class="section" th:if="${!newArrivals.isEmpty()}">
+		<div class="section-head">
+			<h2>New arrivals</h2>
+			<a th:href="@{/shop}">See all products</a>
+		</div>
+		<div class="product-grid">
+			<th:block th:each="p : ${newArrivals}"><article th:replace="~{user/layout/assets :: card(${p})}"></article></th:block>
+		</div>
+	</section>
+
+	<div class="empty" th:if="${newArrivals.isEmpty()}">
+		<i class="bi bi-shop"></i>
+		<h2 class="h4 mt-3">The shelves are empty</h2>
+		<p class="text-muted">Products added in the back office will show up here.</p>
+	</div>
+</main>
+<footer th:replace="~{user/layout/assets :: footer}"></footer>
+<th:block th:replace="~{user/layout/assets :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{user/layout/assets :: head('Sign in')}"></head>
+<body>
+<div class="auth">
+	<aside class="auth-side">
+		<a class="wordmark" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+		<blockquote>Pay from your wallet. We'll handle the rest.</blockquote>
+		<p class="small mb-0" style="color:#8a90a6">Electronics, fashion, home and beauty, delivered across Myanmar.</p>
+	</aside>
+	<main class="auth-main" id="main">
+		<div class="auth-card">
+			<a class="wordmark d-lg-none mb-4" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+			<h1>Sign in</h1>
+			<p class="text-muted">New here? <a th:href="@{/signup}">Create an account</a></p>
+			<div th:replace="~{user/layout/assets :: flash}"></div>
+			<div class="alert alert-danger" role="alert" th:if="${param.error}">That email and password don't match. Try again or reset your password.</div>
+			<div class="alert alert-success" role="status" th:if="${param.logout}">You've signed out.</div>
+			<form th:action="@{/login}" method="post" class="mt-4">
+				<div class="mb-3">
+					<label class="form-label" for="email">Email</label>
+					<input class="form-control" id="email" name="email" type="email" autocomplete="username" required autofocus>
+				</div>
+				<div class="mb-2">
+					<label class="form-label" for="password">Password</label>
+					<input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+				</div>
+				<div class="text-end mb-4"><a class="small" th:href="@{/auth/forgotPassword}">Forgot password?</a></div>
+				<button class="btn btn-primary w-100 btn-lg">Sign in</button>
+			</form>
+			<div class="demo-hint mt-4">
+				<strong>Trying the demo?</strong><br>
+				Customer: <span class="num">customer@aceshop.dev</span> / <span class="num">customer123</span><br>
+				Admin: <span class="num">admin@aceshop.dev</span> / <span class="num">admin123</span>
+			</div>
+		</div>
+	</main>
+</div>
+<th:block th:replace="~{user/layout/assets :: scripts}"></th:block>
+</body>
+</html>

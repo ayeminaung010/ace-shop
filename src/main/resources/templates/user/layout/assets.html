@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title} + ' · ACE Shop'">ACE Shop</title>
+	<meta name="description" content="ACE Shop: electronics, fashion, home and beauty delivered across Myanmar. Pay with KBZPay, WavePay or AYA Pay.">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@600&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/vendor/icons/bootstrap-icons.min.css}">
+	<link rel="stylesheet" th:href="@{/app/css/ace.css}">
+	<link rel="icon" th:href="@{/images/favicon.svg}" type="image/svg+xml">
+</head>
+<body>
+
+<!-- Header: brand, search, account and cart, then the department menu -->
+<header th:fragment="header">
+	<a class="visually-hidden-focusable" href="#main">Skip to content</a>
+	<div class="shop-top">
+		<div class="container inner">
+			<a class="wordmark" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+			<form class="searchbar" th:action="@{/shop}" method="get" role="search">
+				<i class="bi bi-search" aria-hidden="true"></i>
+				<label for="site-search" class="visually-hidden">Search products</label>
+				<input id="site-search" class="form-control" type="search" name="q" th:value="${q}" placeholder="Search phones, shoes, perfume…">
+			</form>
+			<nav class="top-actions" aria-label="Account">
+				<a sec:authorize="isAnonymous()" th:href="@{/login}"><i class="bi bi-person"></i><span class="label">Sign in</span></a>
+				<div sec:authorize="isAuthenticated()" class="dropdown">
+					<a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+						<i class="bi bi-person-circle"></i><span class="label" sec:authentication="principal.name">Account</span>
+					</a>
+					<ul class="dropdown-menu dropdown-menu-end">
+						<li sec:authorize="hasAuthority('ADMIN')"><a class="dropdown-item" th:href="@{/admin/home}">Back office</a></li>
+						<li sec:authorize="hasAuthority('USER')"><a class="dropdown-item" th:href="@{/user/orderhistory}">My orders</a></li>
+						<li sec:authorize="hasAuthority('USER')"><a class="dropdown-item" th:href="@{/user/profile}">Profile</a></li>
+						<li><hr class="dropdown-divider"></li>
+						<li><form th:action="@{/logout}" method="post"><button class="dropdown-item">Sign out</button></form></li>
+					</ul>
+				</div>
+				<a th:href="@{/cart}" aria-label="Cart">
+					<i class="bi bi-bag"></i><span class="label">Cart</span>
+					<span class="cart-count" th:if="${cartItemCount > 0}" th:text="${cartItemCount}">0</span>
+				</a>
+			</nav>
+		</div>
+	</div>
+	<nav class="dept-nav" aria-label="Departments">
+		<div class="container">
+			<ul>
+				<li><a th:href="@{/shop}">All products</a></li>
+				<li class="dropdown" th:each="dept : ${categoryList}">
+					<a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" th:text="${dept.categoryName}">Department</a>
+					<ul class="dropdown-menu">
+						<li><a class="dropdown-item fw-semibold" th:href="@{/shop(cat=${dept.categoryId})}" th:text="|All ${dept.categoryName}|">All</a></li>
+						<li th:each="s : ${dept.subCategories}">
+							<a class="dropdown-item" th:href="@{/shop(sub=${s.subCategoryId})}" th:text="${s.subCategoryName}">Sub</a>
+						</li>
+					</ul>
+				</li>
+				<li><a th:href="@{/contact}">Help &amp; contact</a></li>
+			</ul>
+		</div>
+	</nav>
+</header>
+
+<!-- Flash messages from redirects and form errors -->
+<div th:fragment="flash" class="flash">
+	<div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+	<div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<!-- Kyat amount -->
+<span th:fragment="ks(v)" class="num" th:text="|${#numbers.formatDecimal(v, 1, 'COMMA', 0, 'POINT')} Ks|">0 Ks</span>
+
+<!-- Product image with a fallback -->
+<img th:fragment="productImg(p)" th:src="@{${p.thumbnailImage != null ? p.thumbnailImage : '/images/product_default.png'}}" th:alt="${p.name}" loading="lazy">
+
+<!-- Product card -->
+<article th:fragment="card(p)" class="product-card">
+	<div class="media">
+		<img th:replace="~{user/layout/assets :: productImg(${p})}">
+		<span class="off" th:if="${p.hasDiscount()}" th:text="|-${#numbers.formatDecimal(p.discount, 1, 0)}%|">-10%</span>
+		<span class="soldout" th:if="${p.stock <= 0}">Out of stock</span>
+	</div>
+	<div class="brand" th:text="${p.brand != null ? p.brand.brandName : 'ACE Basics'}">Brand</div>
+	<a class="name" th:href="@{/shop/detail/{id}(id=${p.id})}" th:text="${p.name}">Product</a>
+	<div class="buy">
+		<div>
+			<span class="price" th:classappend="${p.hasDiscount()} ? 'sale'"><span th:replace="~{user/layout/assets :: ks(${p.discountPrice})}"></span></span>
+			<span class="price-was" th:if="${p.hasDiscount()}"><span th:replace="~{user/layout/assets :: ks(${p.price})}"></span></span>
+		</div>
+		<form th:action="@{/cart/add}" method="post" th:if="${p.stock > 0}">
+			<input type="hidden" name="productId" th:value="${p.id}">
+			<button class="btn btn-dark btn-add" th:aria-label="|Add ${p.name} to cart|"><i class="bi bi-plus-lg"></i></button>
+		</form>
+	</div>
+</article>
+
+<!-- Pager: keeps the current query string, swaps the page number -->
+<nav th:fragment="pager" th:if="${totalPages > 1}" aria-label="Pages" class="mt-5">
+	<ul class="pagination justify-content-center">
+		<li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+			<a class="page-link" th:href="@{${servletPath}(page=${currentPage - 1}, q=${q}, cat=${cat}, sub=${sub}, sort=${sort}, search=${search})}">Previous</a>
+		</li>
+		<li class="page-item" th:each="n : ${#numbers.sequence(1, totalPages)}" th:classappend="${n == currentPage} ? 'active'">
+			<a class="page-link" th:href="@{${servletPath}(page=${n}, q=${q}, cat=${cat}, sub=${sub}, sort=${sort}, search=${search})}" th:text="${n}">1</a>
+		</li>
+		<li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+			<a class="page-link" th:href="@{${servletPath}(page=${currentPage + 1}, q=${q}, cat=${cat}, sub=${sub}, sort=${sort}, search=${search})}">Next</a>
+		</li>
+	</ul>
+</nav>
+
+<!-- Account side navigation -->
+<nav th:fragment="accountNav" class="account-nav nav flex-column" aria-label="Your account">
+	<a class="nav-link" th:classappend="${servletPath == '/user/orderhistory'} ? 'active'" th:href="@{/user/orderhistory}"><i class="bi bi-box-seam me-2"></i>Orders</a>
+	<a class="nav-link" th:classappend="${servletPath == '/user/paymenthistory'} ? 'active'" th:href="@{/user/paymenthistory}"><i class="bi bi-receipt me-2"></i>Payments</a>
+	<a class="nav-link" th:classappend="${servletPath == '/user/profile'} ? 'active'" th:href="@{/user/profile}"><i class="bi bi-person me-2"></i>Profile</a>
+	<a class="nav-link" th:classappend="${servletPath == '/user/changepassword'} ? 'active'" th:href="@{/user/changepassword}"><i class="bi bi-key me-2"></i>Password</a>
+</nav>
+
+<!-- Current / new / confirm password inputs (customer and admin password pages) -->
+<div th:fragment="passwordFields">
+	<div class="mb-3">
+		<label class="form-label" for="currentPassword">Current password</label>
+		<input class="form-control" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
+	</div>
+	<div class="mb-3">
+		<label class="form-label" for="password">New password</label>
+		<input class="form-control" id="password" name="password" type="password" minlength="6" autocomplete="new-password" required>
+		<div class="form-text">At least 6 characters.</div>
+	</div>
+	<div class="mb-4">
+		<label class="form-label" for="confirmPassword">Confirm new password</label>
+		<input class="form-control" id="confirmPassword" name="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>
+	</div>
+</div>
+
+<footer th:fragment="footer" class="shop-footer">
+	<div class="container">
+		<div class="row g-4">
+			<div class="col-md-5">
+				<a class="wordmark mb-2" th:href="@{/}"><span class="mark">A</span>ACE Shop</a>
+				<p class="text-muted mb-0">Everyday things, delivered across Myanmar.<br>Pay with KBZPay, WavePay or AYA Pay.</p>
+			</div>
+			<div class="col-6 col-md-3">
+				<h6>Shop</h6>
+				<ul>
+					<li th:each="dept : ${categoryList}"><a th:href="@{/shop(cat=${dept.categoryId})}" th:text="${dept.categoryName}">Dept</a></li>
+				</ul>
+			</div>
+			<div class="col-6 col-md-4">
+				<h6>Help</h6>
+				<ul>
+					<li><a th:href="@{/contact}">Contact us</a></li>
+					<li><a th:href="@{/user/orderhistory}">Track your order</a></li>
+					<li><a th:href="@{/cart}">Your cart</a></li>
+				</ul>
+			</div>
+		</div>
+		<p class="text-muted small mt-4 mb-0">A portfolio project. Product data and photos from DummyJSON, for demonstration only.</p>
+	</div>
+</footer>
+
+<th:block th:fragment="scripts">
+	<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</th:block>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{user/layout/assets :: head('Checkout')}"></head>
+<body>
+<header th:replace="~{user/layout/assets :: header}"></header>
+<main id="main" class="container">
+	<div class="page-title"><h1>Checkout</h1></div>
+	<div th:replace="~{user/layout/assets :: flash}"></div>
+
+	<form id="checkout" th:action="@{/cart/checkout}" th:object="${address}" method="post" enctype="multipart/form-data" class="row g-5">
+		<div class="col-lg-7">
+			<h2 class="h5 mb-3">Delivery address</h2>
+			<div class="row g-3">
+				<div class="col-sm-6">
+					<label class="form-label" for="name">Full name</label>
+					<input class="form-control" th:field="*{name}" th:errorclass="is-invalid" autocomplete="name" required>
+					<div class="invalid-feedback" th:errors="*{name}"></div>
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="phone">Phone</label>
+					<input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" type="tel" autocomplete="tel" placeholder="09 …" required>
+					<div class="invalid-feedback" th:errors="*{phone}"></div>
+				</div>
+				<div class="col-12">
+					<label class="form-label" for="address1">Street address</label>
+					<input class="form-control" th:field="*{address1}" th:errorclass="is-invalid" autocomplete="street-address" placeholder="House no., street, ward" required>
+					<div class="invalid-feedback" th:errors="*{address1}"></div>
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="city">City / township</label>
+					<input class="form-control" th:field="*{city}" th:errorclass="is-invalid" autocomplete="address-level2" required>
+					<div class="invalid-feedback" th:errors="*{city}"></div>
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="state">Region / state</label>
+					<input class="form-control" th:field="*{state}" th:errorclass="is-invalid" autocomplete="address-level1" required>
+					<div class="invalid-feedback" th:errors="*{state}"></div>
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="postalCode">Postal code</label>
+					<input class="form-control" th:field="*{postalCode}" th:errorclass="is-invalid" autocomplete="postal-code" required>
+					<div class="invalid-feedback" th:errors="*{postalCode}"></div>
+				</div>
+				<div class="col-sm-6">
+					<label class="form-label" for="country">Country</label>
+					<input class="form-control" id="country" name="country" th:value="*{country} ?: 'Myanmar'" th:classappend="${#fields.hasErrors('country')} ? 'is-invalid'" autocomplete="country-name" required>
+					<div class="invalid-feedback" th:errors="*{country}"></div>
+				</div>
+			</div>
+
+			<h2 class="h5 mt-5 mb-3">Payment</h2>
+			<fieldset class="d-grid gap-2">
+				<legend class="visually-hidden">Payment method</legend>
+				<label class="pay-option" th:each="m, s : ${paymentMethods}">
+					<input class="form-check-input me-2" type="radio" name="paymentType" th:value="${m}" th:checked="${param.paymentType != null ? param.paymentType[0] == m : s.first}">
+					<strong th:text="${m}">KBZPay</strong> <span class="text-muted small">Mobile wallet transfer</span>
+				</label>
+				<label class="pay-option" th:if="${!#strings.isEmpty(paypalClientId)}">
+					<input class="form-check-input me-2" type="radio" name="paymentType" value="PayPal">
+					<strong>PayPal</strong> <span class="text-muted small">Sandbox account, charged in USD</span>
+				</label>
+			</fieldset>
+
+			<div id="wallet-fields" class="mt-4">
+				<div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background: var(--ace-surface)">
+					<img th:src="@{/images/qr-code.png}" width="96" height="96" alt="QR code for ACE Shop's wallet account">
+					<div>
+						<div class="fw-semibold">Send <span th:replace="~{user/layout/assets :: ks(${cart.total()})}"></span> to ACE Shop</div>
+						<div class="text-muted small">Scan the QR code or transfer to <span class="num">09 777 123 456</span>, then fill in the details below.</div>
+					</div>
+				</div>
+				<div class="row g-3 mt-1">
+					<div class="col-sm-6">
+						<label class="form-label" for="transactionId">Transaction ID</label>
+						<input class="form-control" id="transactionId" name="transactionId" th:value="${param.transactionId}" inputmode="numeric" placeholder="From your wallet receipt">
+					</div>
+					<div class="col-sm-6">
+						<label class="form-label" for="screenshot">Payment screenshot</label>
+						<input class="form-control" id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp">
+					</div>
+				</div>
+			</div>
+			<div id="paypal-fields" class="mt-4" hidden>
+				<p class="text-muted small">You'll pay about <strong class="num" th:text="${'$' + #numbers.formatDecimal(cart.total() / 2100, 1, 2)}">$0</strong> with a PayPal sandbox account. Your order is placed as soon as PayPal approves it.</p>
+				<div id="paypal-button"></div>
+			</div>
+		</div>
+
+		<div class="col-lg-5">
+			<div class="sticky-lg-top" style="top: 1.5rem">
+				<div th:replace="~{user/layout/slip :: cart(${cart})}"></div>
+				<button id="place-order" class="btn btn-primary btn-lg w-100 mt-3">Place order</button>
+				<p class="small text-muted text-center mt-2">We'll email you once your payment is confirmed.</p>
+			</div>
+		</div>
+	</form>
+</main>
+<footer th:replace="~{user/layout/assets :: footer}"></footer>
+<th:block th:replace="~{user/layout/assets :: scripts}"></th:block>
+<script th:if="${!#strings.isEmpty(paypalClientId)}" th:src="${'https://www.paypal.com/sdk/js?currency=USD&disable-funding=credit,card&client-id=' + #uris.escapeQueryParam(paypalClientId)}"></script>
+<script th:inline="javascript">
+	const form = document.getElementById('checkout');
+	// shortcut: fixed rate for the PayPal sandbox; use a live FX rate if PayPal ever goes to production
+	const usd = /*[[${#numbers.formatDecimal(cart.total() / 2100, 1, 2)}]]*/ '0.00';
+	function showMethod() {
+		const paypal = form.paymentType.value === 'PayPal';
+		document.getElementById('wallet-fields').hidden = paypal;
+		document.getElementById('paypal-fields').hidden = !paypal;
+		document.getElementById('place-order').hidden = paypal;
+	}
+	form.addEventListener('change', e => { if (e.target.name === 'paymentType') showMethod(); });
+	showMethod();
+	if (window.paypal) {
+		paypal.Buttons({
+			onClick: (data, actions) => form.reportValidity() ? actions.resolve() : actions.reject(),
+			createOrder: (data, actions) => actions.order.create({ purchase_units: [{ amount: { value: usd } }] }),
+			onApprove: (data, actions) => actions.order.capture().then(capture => {
+				document.getElementById('transactionId').value = capture.id;
+				form.submit();
+			})
+		}).render('#paypal-button');
+	}
+</script>
+</body>
+</html>
